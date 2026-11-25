@@ -2,7 +2,7 @@
 (function (global) {
   'use strict';
 
-  var APP_INFO = { version: 'v0.2.2', build: '2026-11-25' };
+  var APP_INFO = { version: 'v0.2.3', build: '2026-11-25' };
   var D = global.DEMO_DATA;
   var MAX_CHART_METRICS = 3;
 
@@ -255,13 +255,29 @@
     return d;
   }
 
+  var ICONS = {
+    dashboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7M5 9v12h5v-7h4v7h5V9"/></svg>',
+    workup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>',
+    metrics: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"/></svg>',
+    timeline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v17h17M7 14l4-5 4 3 5-7"/></svg>',
+    care: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    clinical: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"/></svg>',
+    mind: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+    reports: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>'
+  };
+
   function renderNav() {
     var nav = document.getElementById('main-nav');
     if (!nav) return;
     nav.innerHTML = ROUTES.map(function (id) {
       var cls = state.page === id ? 'nav-btn active' : 'nav-btn';
-      return '<button type="button" class="' + cls + '" data-nav="' + id + '">' + esc(ROUTE_LABELS[id] || id) + '</button>';
+      var ariaCur = state.page === id ? ' aria-current="page"' : '';
+      var ic = ICONS[id] || '';
+      return '<button type="button" class="' + cls + '" data-nav="' + id + '"' + ariaCur + '>' +
+        ic + '<span>' + esc(ROUTE_LABELS[id] || id) + '</span></button>';
     }).join('');
+    var bc = document.getElementById('breadcrumb');
+    if (bc) bc.textContent = ROUTE_LABELS[state.page] || state.page;
   }
 
   function renderTopStatus() {
@@ -270,9 +286,22 @@
     var vc = document.getElementById('ver-chip');
     var fv = document.getElementById('footer-ver');
     if (vc) vc.textContent = APP_INFO.version;
-    if (fv) fv.textContent = '版本 ' + APP_INFO.version + ' · 仅第①层事实与第②层解释 · 不替代医生诊断';
+    if (fv) fv.textContent = '版本 ' + APP_INFO.version + ' · 仅第①层事实与第②层解释';
+    var isDirMounted = Boolean(state.dataDir);
+    var dot = document.getElementById('dir-dot');
+    var dotTxt = document.getElementById('dir-status-text');
+    if (dot) dot.className = isDirMounted ? 'dot ok' : 'dot';
+    if (dotTxt) dotTxt.textContent = isDirMounted ? '已激活' : '未挂载';
+
+    var av = document.getElementById('profile-avatar');
+    var pn = document.getElementById('profile-name');
+    var pm = document.getElementById('profile-meta');
+    if (av) av.textContent = (p.name || '患').charAt(0);
+    if (pn) pn.textContent = p.name + '的资料';
+    if (pm) pm.textContent = (p.meta && p.meta.stageLabel ? p.meta.stageLabel : '档案') + ' · ' + (p.is_demo ? '模拟资料' : '自建真实');
+
     if (!el) return;
-    var dirTxt = state.dataDir ? state.dataDir : '未挂载（点击「配置目录」选择）';
+    var dirTxt = state.dataDir ? state.dataDir : '未挂载';
     var modeTxt = apiBase() != null ? '本机 SQLite 已连接' : '演示模式';
     el.textContent = '当前档案：' + p.name + ' · 目录：' + dirTxt + ' · ' + modeTxt;
   }
@@ -563,11 +592,12 @@
       (meta.recordCount > 0 && meta.relevant === 0 ? ' · <span class="pill warn">相关 0 不代表「没有研究」，检索词命中才进池、通道召回有限</span>' : '') +
     '</div>';
 
-    var subtabs = '<div class="subtabs">' +
+    var subtabs = '<nav class="subnav" role="tablist" aria-label="临床研究子页面">' +
       [['match', '③ 登记字段匹配'], ['search', '② 条件检索'], ['saved', '④ 收藏与跟进']].map(function (item) {
-        return '<button type="button" class="btn ' + (state.clinicalSub === item[0] ? 'primary' : '') + '" data-clinical-sub="' + item[0] + '">' + item[1] + '</button>';
+        var isSel = state.clinicalSub === item[0];
+        return '<button type="button" role="tab" aria-selected="' + isSel + '" class="subnav-btn' + (isSel ? ' active' : '') + '" data-clinical-sub="' + item[0] + '">' + item[1] + '</button>';
       }).join('') +
-    '</div>';
+    '</nav>';
 
     if (state.clinicalSub === 'match') {
       var profileCard = '<div class="card accent" style="margin-bottom:12px">' +
@@ -658,10 +688,11 @@
   }
 
   function renderMind(p) {
-    var subtabs = '<div class="subtabs">' +
+    var subtabs = '<nav class="subnav" role="tablist" aria-label="心理与照护子页面">' +
       [['feel', '当下感受（双主体）'], ['burden', '家庭负担与照护者'], ['private', '个人私密备忘']].map(function (s) {
-        return '<button type="button" class="btn ' + (state.mindSub === s[0] ? 'primary' : '') + '" data-mind-sub="' + s[0] + '">' + s[1] + '</button>';
-      }).join('') + '</div>';
+        var isSel = state.mindSub === s[0];
+        return '<button type="button" role="tab" aria-selected="' + isSel + '" class="subnav-btn' + (isSel ? ' active' : '') + '" data-mind-sub="' + s[0] + '">' + s[1] + '</button>';
+      }).join('') + '</nav>';
     var list = (p.mind || []).filter(function (m) {
       if (state.mindSub === 'private') return m.is_private;
       return m.kind === state.mindSub && !m.is_private;
@@ -687,10 +718,11 @@
   }
 
   function renderReportsAndSettings(p) {
-    var topTabs = '<div class="subtabs">' +
+    var topTabs = '<nav class="subnav" role="tablist" aria-label="报告与设置子页面">' +
       [['archive', '报告归档'], ['import', '导入解析（MinerU）'], ['settings', '全局设置']].map(function (s) {
-        return '<button type="button" class="btn ' + (state.reportsSub === s[0] ? 'primary' : '') + '" data-reports-sub="' + s[0] + '">' + s[1] + '</button>';
-      }).join('') + '</div>';
+        var isSel = state.reportsSub === s[0];
+        return '<button type="button" role="tab" aria-selected="' + isSel + '" class="subnav-btn' + (isSel ? ' active' : '') + '" data-reports-sub="' + s[0] + '">' + s[1] + '</button>';
+      }).join('') + '</nav>';
 
     if (state.reportsSub === 'archive') {
       var rows = p.reports.map(function (r) {
@@ -719,10 +751,11 @@
     }
 
     // Settings
-    var setTabs = '<div class="subtabs">' +
+    var setTabs = '<nav class="subnav" role="tablist" aria-label="全局设置项">' +
       [['datadir', '数据目录'], ['trials', '临床数据库'], ['mineru', 'MinerU 密钥']].map(function (s) {
-        return '<button type="button" class="btn sm ' + (state.settingsSub === s[0] ? 'primary' : '') + '" data-settings-sub="' + s[0] + '">' + s[1] + '</button>';
-      }).join('') + '</div>';
+        var isSel = state.settingsSub === s[0];
+        return '<button type="button" role="tab" aria-selected="' + isSel + '" class="subnav-btn sm' + (isSel ? ' active' : '') + '" data-settings-sub="' + s[0] + '">' + s[1] + '</button>';
+      }).join('') + '</nav>';
 
     if (state.settingsSub === 'datadir') {
       return topTabs + setTabs + '<div class="card"><h2>本机资料目录设置</h2>' +
@@ -831,6 +864,24 @@
     var act = e.target.closest('[data-action]');
     if (!act) return;
     var action = act.getAttribute('data-action');
+    if (action === 'toggle-font') {
+      document.body.classList.toggle('large');
+      var pressed = document.body.classList.contains('large');
+      act.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+      return;
+    }
+    if (action === 'open-settings') {
+      state.page = 'reports';
+      state.reportsSub = 'settings';
+      render();
+      return;
+    }
+    if (action === 'about') {
+      state.page = 'reports';
+      state.reportsSub = 'archive';
+      render();
+      return;
+    }
     if (action === 'open-profiles') { state.modalOpen = 'profiles'; renderModal(); return; }
     if (action === 'close-modal') { state.modalOpen = null; renderModal(); return; }
     if (action === 'pick-data-dir') { await pickDataDir(); return; }

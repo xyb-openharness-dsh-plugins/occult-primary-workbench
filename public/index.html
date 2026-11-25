@@ -12,32 +12,63 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="wb-occult-primary" data-btn-style="keycap" data-tone="healing-paper">
-  <header class="topbar">
-    <div class="brand-wrap">
-      <span class="brand-dot" aria-hidden="true">寻</span>
-      <span class="brand-title">小寻宝 · SeekPal</span>
-      <span class="ver-chip" id="ver-chip">v0.2.2</span>
-    </div>
-    <div class="top-status" id="top-status">当前档案：加载中… · 目录：未挂载（演示模式）</div>
-    <div class="top-actions">
-      <button type="button" class="btn sm" id="btn-profile-switch" data-action="open-profiles">切换/新建档案</button>
-      <button type="button" class="btn sm" id="btn-data-dir" data-action="pick-data-dir">配置目录</button>
-      <button type="button" class="btn sm soft" id="btn-ai-top" data-action="ask-ai-summary">问 AI 整理</button>
-      <button type="button" class="dp-trigger" data-primer-open data-primer-entry="topbar" aria-label="疾病概要：定义、医学资料与指南情况、治疗全景、发展趋势">?</button>
-    </div>
-  </header>
+  <a class="skip" href="#main">跳到主要内容</a>
+  <div class="prototype-bar">
+    <span><b>小寻宝 SeekPal · 交互原型</b> · 模拟资料</span>
+    <span id="top-status">演示模式 · 未挂载</span>
+  </div>
 
-  <nav class="nav-bar" id="main-nav" aria-label="主导航"></nav>
+  <div class="workspace">
+    <aside class="sidebar" aria-label="小寻宝业务导航">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">寻</div>
+        <div>
+          <strong>小寻宝</strong>
+          <span>SeekPal · 原发不明肿瘤</span>
+        </div>
+      </div>
+      <button class="profile profile-btn" id="btn-profile-switch" data-action="open-profiles" aria-label="切换或新建档案">
+        <div class="avatar" id="profile-avatar" aria-hidden="true">林</div>
+        <div class="profile-info">
+          <b id="profile-name">林女士的资料</b>
+          <span id="profile-meta">58岁 · 颈部淋巴结腺癌</span>
+        </div>
+        <span class="profile-caret" aria-hidden="true">⌄</span>
+      </button>
+      <nav class="sidebar-nav" id="main-nav" aria-label="主导航"></nav>
+      <div class="sidebar-bottom">
+        <span class="eyebrow">小 X 宝家族</span>
+        <p>抽丝剥茧，寻幽明微。<br>原发未明，希望已明。</p>
+        <button type="button" class="text-button" data-action="about">使用指南与说明 ↗</button>
+      </div>
+    </aside>
 
-  <main class="main-shell" id="main"></main>
+    <div class="work-area">
+      <header class="topbar">
+        <div class="breadcrumb">小寻宝工作台 <span>/</span> <b id="breadcrumb">看板</b></div>
+        <div class="top-actions">
+          <button type="button" class="status-btn" id="btn-data-dir" data-action="pick-data-dir" aria-label="资料目录">
+            <i class="dot" id="dir-dot"></i><span>资料目录</span><b id="dir-status-text">未挂载</b>
+          </button>
+          <button type="button" class="btn sm" data-nav="reports" data-action="open-settings" aria-label="设置">设置</button>
+          <button type="button" class="btn sm" id="font-toggle" data-action="toggle-font" aria-pressed="false" title="切换大字">大字 Aa</button>
+          <button type="button" class="btn sm primary session-btn" id="btn-ai-top" data-action="ask-ai-summary" aria-label="AI 对话">AI 对话</button>
+          <button type="button" class="ver-chip" id="ver-chip" data-action="about" aria-label="查看版本号">v0.2.3</button>
+          <button type="button" class="dp-trigger primer-entry" data-primer-open data-primer-entry="topbar" aria-label="疾病概要：定义、医学资料与指南情况、治疗全景、发展趋势" title="疾病概要：定义 · 指南 · 治疗全景 · 趋势">?</button>
+        </div>
+      </header>
+
+      <main class="main-shell" id="main" tabindex="-1"></main>
+
+      <footer class="app-footer">
+        <span>小寻宝（SeekPal）· 原发不明肿瘤（Occult Primary / CUP）患者信息整理工具 · 陪伴患者与家属理清线索 · 不替代医生诊断</span>
+        <span class="ver-line"><b id="footer-ver">v0.2.3</b><em id="app-build">2026-11-25</em></span>
+      </footer>
+    </div>
+  </div>
 
   <div id="modal-root" hidden></div>
   <div id="toast-root" class="toast" hidden></div>
-
-  <footer class="app-footer">
-    <span>小寻宝（SeekPal）· 原发不明肿瘤（Occult Primary / CUP）患者信息整理工具 · 不替代医生诊断</span>
-    <span id="footer-ver">版本 v0.2.2 · 仅第①层事实与第②层解释</span>
-  </footer>
 
   <script>window.SHOW_STYLE_PICKER = false;</script>
   <script src="demo-data.js"></script>
