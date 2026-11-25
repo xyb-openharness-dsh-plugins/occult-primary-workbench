@@ -13,3 +13,14 @@
   - `npm run check`（M0 基线）：exit 0（`prototypes/v0.2` 尚未生成，M2 后将全面覆盖前端语法与 CSS 类校验）
 - **未验证项及原因**：
   - 0 患者访谈 / 0 临床审核（无人值守自动起盘，已于 `docs/USER-RESEARCH.md` 与 `docs/DEV-REQUIREMENTS.md` §五如实声明）
+
+## M1 调研与 SPEC
+- **交付物**：
+  - `docs/DIFF-MATRIX.md`（一级导航重名率 12.5%，差异化矩阵 3 条）
+  - `docs/HVT-REVIEW.md`（10 主题医学约束 + X1–X4 场景五层映射，0 个 B 级缺口）
+  - `docs/SPEC.md`（K1–K6 红线）与 `docs/UI-DESIGN.md`（C keycap + 治愈暖纸默认值）
+  - `docs/signoffs/G1-自动签认.md`（自动签认通过，待晨审追认）
+- **验证命令与输出**：
+  - 指南与文献链接核验：`https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1451`（HTTP 200 hub）、`https://pubmed.ncbi.nlm.nih.gov/39096923/`（HTTP 203）、`https://pubmed.ncbi.nlm.nih.gov/39102833/`（HTTP 203）
+- **未验证项及原因**：
+  - ESMO 2023 Annals of Oncology 全文页返回 HTTP 403（已如实记为未取得原件，仅据公开摘要条目引用）
