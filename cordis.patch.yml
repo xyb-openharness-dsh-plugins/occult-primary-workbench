@@ -1,0 +1,5 @@
+- insert:
+    - id: occult-primary-main
+      name: "@xyb-community/occult-primary-workbench"
+      config:
+        root: !!js dshHomePath('occult-primary') # 患者本机资料目录（宿主按 slug 隔离）
