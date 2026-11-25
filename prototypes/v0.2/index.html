@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>小寻宝（SeekPal）· 原发不明肿瘤患者工作台</title>
+  <link rel="stylesheet" href="buttons-pill-system.css" />
+  <link rel="stylesheet" href="primer.css" />
+  <link rel="stylesheet" href="page-view.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="wb-occult-primary" data-btn-style="keycap" data-tone="healing-paper">
+  <header class="topbar">
+    <div class="brand-wrap">
+      <span class="brand-dot" aria-hidden="true">寻</span>
+      <span class="brand-title">小寻宝 · SeekPal</span>
+      <span class="ver-chip" id="ver-chip">v0.1.0</span>
+    </div>
+    <div class="top-status" id="top-status">当前档案：加载中… · 目录：未挂载（演示模式）</div>
+    <div class="top-actions">
+      <button type="button" class="btn sm" id="btn-profile-switch" data-action="open-profiles">切换/新建档案</button>
+      <button type="button" class="btn sm" id="btn-data-dir" data-action="pick-data-dir">配置目录</button>
+      <button type="button" class="btn sm soft" id="btn-ai-top" data-action="ask-ai-summary">问 AI 整理</button>
+      <button type="button" class="dp-trigger" data-primer-open data-primer-entry="topbar" aria-label="疾病概要：定义、医学资料与指南情况、治疗全景、发展趋势">?</button>
+    </div>
+  </header>
+
+  <nav class="nav-bar" id="main-nav" aria-label="主导航"></nav>
+
+  <main class="main-shell" id="main"></main>
+
+  <div id="modal-root" hidden></div>
+  <div id="toast-root" class="toast" hidden></div>
+
+  <footer class="app-footer">
+    <span>小寻宝（SeekPal）· 原发不明肿瘤（Occult Primary / CUP）患者信息整理工具 · 不替代医生诊断</span>
+    <span id="footer-ver">版本 v0.1.0 · 仅第①层事实与第②层解释</span>
+  </footer>
+
+  <script>window.SHOW_STYLE_PICKER = true;</script>
+  <script src="demo-data.js"></script>
+  <script src="trial-match.js"></script>
+  <script src="primer-data.js"></script>
+  <script src="primer.js"></script>
+  <script src="page-view.js"></script>
+  <script src="style-picker.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

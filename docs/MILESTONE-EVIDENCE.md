@@ -24,3 +24,14 @@
   - 指南与文献链接核验：`https://www.nccn.org/guidelines/guidelines-detail?category=1&id=1451`（HTTP 200 hub）、`https://pubmed.ncbi.nlm.nih.gov/39096923/`（HTTP 203）、`https://pubmed.ncbi.nlm.nih.gov/39102833/`（HTTP 203）
 - **未验证项及原因**：
   - ESMO 2023 Annals of Oncology 全文页返回 HTTP 403（已如实记为未取得原件，仅据公开摘要条目引用）
+
+## M2 交互原型
+- **交付物**：
+  - `prototypes/v0.2/` 全套（`index.html`, `style.css`, `app.js`, `demo-data.js`, `trial-match.js`, `primer-data.js`, `primer.js`, `primer.css`, `page-view.js`, `page-view.css`, `style-picker.js`, `buttons-pill-system.css`）
+  - 5 张实渲截图：`docs/screenshots/{dashboard,timeline,care-collapsed,care-expanded,clinical-match}.png`，已嵌入 `README.md`
+  - `docs/signoffs/G2-自动签认.md`
+- **验证命令与输出**：
+  - `node scripts/check-primer-links.mjs`：9/9 PASS
+  - `node scripts/probe-disease-primer.mjs --url http://127.0.0.1:8125/prototypes/v0.2/index.html`：10/10 PASS（`--self-test` 7/10 FAIL）
+  - `node scripts/probe-page-view.mjs`：13/13 PASS（`--self-test` 9/13 FAIL）
+  - Playwright M2 走查：`M2_PROBE_PASS: 8/8 tabs, 390px 0 overflow, path[d] byte-identical, 4th checkbox bounced, 5 screenshots`
