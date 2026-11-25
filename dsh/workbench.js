@@ -9,7 +9,7 @@ import {
   saveMineruToken as persistMineruToken,
   defaultTokenFile,
   importFiles,
-  extractFromCloudZip
+  extractWithMineru
 } from './mineru.js';
 import { extractObservationCandidates } from './extract.js';
 
@@ -138,9 +138,9 @@ export class Workbench {
     if (mIdx) {
       const k = mIdx[1] === 'family' ? 'burden' : mIdx[1];
       const idx = Number(mIdx[2]);
-      const rows = this.db.prepare('SELECT rowid FROM mind_entries WHERE profile_key = ? AND kind = ? ORDER BY rowid DESC').all(profileKey, k);
+      const rows = this.db.prepare('SELECT id AS rid FROM mind_entries WHERE profile_key = ? AND kind = ? ORDER BY rowid DESC').all(profileKey, k);
       if (!rows[idx]) throw new Error('未找到对应索引记录');
-      this.db.prepare('UPDATE mind_entries SET is_private = ? WHERE rowid = ?').run(val, rows[idx].rowid);
+      this.db.prepare('UPDATE mind_entries SET is_private = ? WHERE id = ?').run(val, rows[idx].rid);
       return { ok: true, id: strId, isPrivate: Boolean(val) };
     }
     throw new Error(`无效隐私寻址 id: ${strId}`);
@@ -208,13 +208,17 @@ export class Workbench {
   }
 
   mineruExtractLocal({ batchId, profileKey, text = '' } = {}) {
-    const extracted = extractObservationCandidates(String(text || ''), { defaultDate: new Date().toISOString().slice(0, 10) });
+    const raw = String(text || '');
+    const extracted = extractObservationCandidates(raw);
+    const today = new Date().toISOString().slice(0, 10);
     const cands = [];
     for (const item of extracted) {
+      const p = item.payload || item;
+      if (!p.metricCode) continue;
       const id = `cand-${randomUUID().slice(0, 8)}`;
       this.db.prepare(`INSERT INTO import_candidates (id, batch_id, profile_key, metric_code, value_raw, unit_raw, occurred_at, source_locator, confidence, channel, in_use) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'local', 0)`)
-        .run(id, batchId, profileKey, item.metricCode, String(item.valueRaw), item.unitRaw || '', item.occurredAt || '', item.sourceLocator || '', item.confidence || 0.9);
-      cands.push({ id, metricCode: item.metricCode, valueRaw: String(item.valueRaw), unitRaw: item.unitRaw || '', occurredAt: item.occurredAt || '', channel: 'local', in_use: 0 });
+        .run(id, batchId, profileKey, p.metricCode, String(p.valueRaw), p.unitRaw || '', p.occurredAt || today, item.sourceLocator || p.sourceLocator || '', item.confidence || 0.9);
+      cands.push({ id, metricCode: p.metricCode, valueRaw: String(p.valueRaw), unitRaw: p.unitRaw || '', occurredAt: p.occurredAt || today, channel: 'local', in_use: 0 });
     }
     this.db.prepare(`UPDATE import_batches SET channel = 'local', status = 'extracted' WHERE batch_id = ?`).run(batchId);
     return { ok: true, batchId, candidates: cands };
@@ -227,10 +231,9 @@ export class Workbench {
     }
     try {
       const buf = Buffer.from(String(contentBase64 || ''), 'base64');
-      const cloudRes = await extractFromCloudZip({
-        token: resolved.token,
-        filename: filename || 'report.pdf',
-        bytes: buf
+      const ext = String(filename || 'report.pdf').split('.').pop()?.toLowerCase() || 'pdf';
+      const cloudRes = await extractWithMineru(buf, ext, {
+        token: resolved.token
       });
       if (!cloudRes || cloudRes.status === 401 || cloudRes.kind === 'UNAUTHORIZED') {
         return { ok: false, kind: 'UNAUTHORIZED', error: 'MinerU Token 鉴权失败（UNAUTHORIZED）' };
@@ -238,13 +241,16 @@ export class Workbench {
       if (!cloudRes.ok) {
         return { ok: false, kind: cloudRes.kind || 'CLOUD_ERROR', error: cloudRes.error || '云端解析失败' };
       }
-      const extracted = extractObservationCandidates(String(cloudRes.markdown || ''), { defaultDate: new Date().toISOString().slice(0, 10) });
+      const extracted = extractObservationCandidates(String(cloudRes.markdown || ''));
+      const today = new Date().toISOString().slice(0, 10);
       const cands = [];
       for (const item of extracted) {
+        const p = item.payload || item;
+        if (!p.metricCode) continue;
         const id = `cand-${randomUUID().slice(0, 8)}`;
         this.db.prepare(`INSERT INTO import_candidates (id, batch_id, profile_key, metric_code, value_raw, unit_raw, occurred_at, source_locator, confidence, channel, in_use) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'cloud', 0)`)
-          .run(id, batchId, profileKey, item.metricCode, String(item.valueRaw), item.unitRaw || '', item.occurredAt || '', item.sourceLocator || '', item.confidence || 0.85);
-        cands.push({ id, metricCode: item.metricCode, valueRaw: String(item.valueRaw), unitRaw: item.unitRaw || '', occurredAt: item.occurredAt || '', channel: 'cloud', in_use: 0 });
+          .run(id, batchId, profileKey, p.metricCode, String(p.valueRaw), p.unitRaw || '', p.occurredAt || today, item.sourceLocator || p.sourceLocator || '', item.confidence || 0.85);
+        cands.push({ id, metricCode: p.metricCode, valueRaw: String(p.valueRaw), unitRaw: p.unitRaw || '', occurredAt: p.occurredAt || today, channel: 'cloud', in_use: 0 });
       }
       this.db.prepare(`UPDATE import_batches SET channel = 'cloud', status = 'extracted' WHERE batch_id = ?`).run(batchId);
       return { ok: true, batchId, candidates: cands };

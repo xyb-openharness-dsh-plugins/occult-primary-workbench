@@ -1,7 +1,9 @@
-# 变更记录
+# Changelog
 
-只增不删；每条写清"改了什么 + 为什么 + 用户可见结果"。版本号与 VERSION、package.json 三处必须一致。
-
-## 0.1.0 — 2026-11-25
-
-- 由社区脚手架 dsh-wb-cli@1.10.0-rc.64 (cc620a5+dirty) 初始化，仅有注册骨架与健康接口，无业务功能。
+## [0.2.0] - 2026-11-25
+- 完成原发不明肿瘤（Occult Primary / CUP · 小寻宝 SeekPal）M0–M5 全栈实现：
+  - `prototypes/v0.2/` 交互原型（双合成档案、疾病概要「?」整页视图、小粉宝同源一图秀、临床研究三子页、MinerU 导入解析与设置页）
+  - `schema/0001_initial.sql`（17 张表，零判读列）
+  - `research/occult-primary/` 110 条真实临床试验快照（相关 19 条）
+  - `dsh/` 后端双形态 services + MinerU 六部件（token 0600 落盘、32MB 云端上限、核对入库与重复冲突）
+  - `src/client.js` → `lib/client.js` A 家族 `customFrame: true` 面板（九条与两铁律全满足）

@@ -45,3 +45,10 @@
 - **验证命令与输出**：
   - `HOME=/Users/qinxiaoqiang node scripts/fetch-occult-primary-trials-2026.mjs`：总计 110 条，标题相关 19 条；通道终态 `ctv:SUCCESS`、`ictrp:SUCCESS`、`chinadrugtrials:DENIED`、`chictr_online:NEEDS_SETUP`
   - `node scripts/check-trial-snapshot.mjs .`：`CHECK ... records=110/110 sourceStatuses=30` → `PASS snapshot consistency: 1 snapshot(s)`
+
+## M5 开发版全栈实现
+- **交付物**：`dsh/{store,demo,readmodels,mineru,extract,workbench,server,index}.js`、`lib/{layout,zip,version,client}.js`、`src/client.js`、`scripts/{dev-server,migrate-public}.mjs`、`public/`（11 文件，`SHOW_STYLE_PICKER=false`）、5 套单测（`test/*.test.mjs`）
+- **验证命令与输出**：
+  - `npm run build:version && npm run build`：v0.2.0、`lib/client.js` 404 行、`public/` 11 文件
+  - `npm test`：**7/7 PASS**
+  - Playwright 真实 `dev-server` E2E：`M5_DEV_E2E_PASS: PR1-PR4 (reload persisted), TR1-TR7, CFG/MINERU, 0 errors`

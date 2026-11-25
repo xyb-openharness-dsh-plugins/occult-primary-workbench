@@ -2,7 +2,7 @@
 (function (global) {
   'use strict';
 
-  var APP_INFO = { version: 'v0.1.0', build: '2026-11-25' };
+  var APP_INFO = { version: 'v0.2.0', build: '2026-11-25' };
   var D = global.DEMO_DATA;
   var MAX_CHART_METRICS = 3;
 
@@ -45,12 +45,13 @@
 
   function apiBase() {
     var b = global.__OCCULT_PRIMARY_API_BASE__;
-    return typeof b === 'string' && b.trim() ? b.replace(/\/$/, '') : null;
+    if (b === undefined || b === null) return null;
+    return String(b).trim().replace(/\/$/, '');
   }
 
   async function apiGet(path) {
     var base = apiBase();
-    if (!base) return null;
+    if (base == null) return null;
     try {
       var res = await fetch(base + path, { headers: { Accept: 'application/json' } });
       var data = await res.json().catch(function () { return {}; });
@@ -63,7 +64,7 @@
 
   async function apiPost(path, body) {
     var base = apiBase();
-    if (!base) return null;
+    if (base == null) return null;
     try {
       var res = await fetch(base + path, {
         method: 'POST',
@@ -277,7 +278,7 @@
     if (fv) fv.textContent = '版本 ' + APP_INFO.version + ' · 仅第①层事实与第②层解释 · 不替代医生诊断';
     if (!el) return;
     var dirTxt = state.dataDir ? state.dataDir : '未挂载（点击「配置目录」选择）';
-    var modeTxt = apiBase() ? '本机 SQLite 已连接' : '演示模式';
+    var modeTxt = apiBase() != null ? '本机 SQLite 已连接' : '演示模式';
     el.textContent = '当前档案：' + p.name + ' · 目录：' + dirTxt + ' · ' + modeTxt;
   }
 
@@ -769,7 +770,7 @@
       '<div class="modal-head"><strong>档案管理（切换或新建我的档案）</strong><button type="button" class="btn sm" data-action="close-modal">关闭</button></div>' +
       '<div class="modal-body">' +
         '<div style="margin-bottom:14px">' + pList + '</div>' +
-        '<h3>新建我的档案（' + (apiBase() ? '写入本机 SQLite 数据库' : '演示态，刷新重置') + '）</h3>' +
+        '<h3>新建我的档案（' + (apiBase() != null ? '写入本机 SQLite 数据库' : '演示态，刷新重置') + '）</h3>' +
         '<form id="form-create-profile">' +
           '<label class="field" style="margin-bottom:8px">称呼/档案名<input name="name" required placeholder="例如：张先生" /></label>' +
           '<label class="field" style="margin-bottom:8px">当前阶段标签<input name="tag" placeholder="例如：待溯源检查 / 随访期" /></label>' +
@@ -1231,5 +1232,6 @@
     }
   });
 
+  global.__OCCULT_PRIMARY_APP__ = { state: state, render: render };
   render();
 })(typeof window !== 'undefined' ? window : globalThis);

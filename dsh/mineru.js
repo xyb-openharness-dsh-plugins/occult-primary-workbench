@@ -33,7 +33,7 @@ export function resolveMineruToken({ readFileFn, env, tokenFile } = {}) {
   const secretFile = tokenFile || defaultTokenFile(); /* 文件优先（默认用户目录绝对路径） */
   const fromFile = read(secretFile);
   if (fromFile && typeof fromFile === 'string' && fromFile.trim()) return { source: 'file', token: fromFile.trim() };
-  const fromEnv = env?.MINERU_TOKEN ?? process.env.MINERU_TOKEN;
+  const fromEnv = (env || process.env).MINERU_TOKEN;
   if (fromEnv && String(fromEnv).trim()) return { source: 'env', token: String(fromEnv).trim() };
   return null;
 }
