@@ -35,3 +35,7 @@
   - `node scripts/probe-disease-primer.mjs --url http://127.0.0.1:8125/prototypes/v0.2/index.html`：10/10 PASS（`--self-test` 7/10 FAIL）
   - `node scripts/probe-page-view.mjs`：13/13 PASS（`--self-test` 9/13 FAIL）
   - Playwright M2 走查：`M2_PROBE_PASS: 8/8 tabs, 390px 0 overflow, path[d] byte-identical, 4th checkbox bounced, 5 screenshots`
+
+## M3 数据模型与契约冻结
+- **交付物**：`schema/0001_initial.sql`（17 张表，sha256 `bf97ef7e42bf1083f58cb363fee0e470c5f3f1898437b0aab96e8f20cb3ebf84`）、`docs/SCHEMA.md`、`docs/signoffs/G3-自动签认.md`
+- **验证命令与输出**：`node:sqlite` 内存全表创建 17 张表成功；`node scripts/check-schema-words.mjs .` 返回 `pass: true`
