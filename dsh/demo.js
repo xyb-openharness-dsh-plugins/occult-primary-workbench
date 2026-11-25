@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
@@ -6,7 +6,9 @@ import vm from 'node:vm';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 export function loadDemoData() {
-  const code = readFileSync(resolve(ROOT, 'prototypes', 'v0.2', 'demo-data.js'), 'utf8');
+  const pub = resolve(ROOT, 'public', 'demo-data.js');
+  const proto = resolve(ROOT, 'prototypes', 'v0.2', 'demo-data.js');
+  const code = readFileSync(existsSync(pub) ? pub : proto, 'utf8');
   const ctx = { window: {} };
   vm.runInNewContext(code, ctx);
   return ctx.window.DEMO_DATA;
