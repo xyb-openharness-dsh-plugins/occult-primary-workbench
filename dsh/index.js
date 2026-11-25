@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Schema } from '@deepseek-ai/schemastery';
+import Schema from '@deepseek-ai/schemastery';
 import { Workbench, ENTRY_KINDS } from './workbench.js';
 import { createRequestHandler, API_PREFIX, API_BASE_HOSTED, DEFAULT_PUBLIC_DIR, sendJson } from './server.js';
 import { version as VERSION, displayVersion as DISPLAY_VERSION } from '../lib/version.js';
@@ -45,8 +45,9 @@ export function createHostHandler(wb) {
 }
 
 export function apply(ctx, config = {}) {
+  const reg = (opts, label) => (typeof ctx.effect === 'function' ? ctx.effect(() => ctx.webServer.register(opts), label) : ctx.webServer.register(opts));
   const healthPath = `${API_BASE_HOSTED}/health`;
-  ctx.webServer.register({
+  reg({
     kind: 'exact',
     path: healthPath,
     handler: (req, res) => {
@@ -60,20 +61,21 @@ export function apply(ctx, config = {}) {
         rootConfigured: Boolean(config?.root)
       });
     }
-  });
+  }, 'occult-primary health');
 
   if (!config?.root || !String(config.root).trim()) {
-    ctx.webServer.register({
+    reg({
       kind: 'prefix',
       path: API_BASE_HOSTED,
       handler: (_req, res) => sendJson(res, 503, { error: 'root 未配置', detail: '请配置 cordis.patch.yml config.root' })
-    });
+    }, 'occult-primary unconfigured');
     return;
   }
 
   const wb = new Workbench({ root: config.root });
   const { httpHandler } = createHostHandler(wb);
-  ctx.webServer.register({ kind: 'prefix', path: API_BASE_HOSTED, label: 'occult-primary routes', handler: httpHandler });
-  ctx.webServer.register({ kind: 'prefix', path: `/${API_PREFIX}`, label: 'occult-primary ui', handler: httpHandler });
-  ctx.on?.('dispose', () => wb.close());
+  reg({ kind: 'prefix', path: API_BASE_HOSTED, label: 'occult-primary routes', handler: httpHandler }, 'occult-primary routes');
+  reg({ kind: 'prefix', path: `/${API_PREFIX}`, label: 'occult-primary ui', handler: httpHandler }, 'occult-primary ui');
+  if (typeof ctx.effect === 'function') ctx.effect(() => () => wb.close(), 'occult-primary store close');
+  else ctx.on?.('dispose', () => wb.close());
 }

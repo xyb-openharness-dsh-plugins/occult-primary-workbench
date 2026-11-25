@@ -375,7 +375,7 @@ export function createPanel(React, host) {
 export function apply(ctx) {
   const layout = __PANEL_LAYOUT__;
   if (ctx?.desktopWorkbenches?.register) {
-    const Panel = (React) => createPanel(React, ctx);
+    const Panel = createPanel(React, ctx);
     ctx.effect(() => ctx.desktopWorkbenches.register({
       id: CLIENT_NAME,
       title: META.title,

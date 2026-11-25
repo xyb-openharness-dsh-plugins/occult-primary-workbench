@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.1] - 2026-11-25
+- 修复 `dsh/index.js` 对 `@deepseek-ai/schemastery` 默认导入及 `ctx.effect` 生命周期包装（解决 DSH Desktop 启动报 `does not provide an export named 'Schema'` 导致插件未激活的问题）。
+- 修复 `src/client.js` 中 `Panel = createPanel(React, ctx)` 传参。
+
 ## [0.2.0] - 2026-11-25
 - 完成原发不明肿瘤（Occult Primary / CUP · 小寻宝 SeekPal）M0–M5 全栈实现：
   - `prototypes/v0.2/` 交互原型（双合成档案、疾病概要「?」整页视图、小粉宝同源一图秀、临床研究三子页、MinerU 导入解析与设置页）
