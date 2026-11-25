@@ -191,16 +191,57 @@
   ];
 
   var SNAPSHOT_META = {
-    snapshotDate: '2026-11-25（待 M4 实跑更新）',
-    recordCount: 0,
-    relevant: 0,
+    snapshotDate: '2026-11-25',
+    recordCount: 110,
+    relevant: 19,
     channels: [
-      { sourceId: 'chinadrugtrials', state: 'PENDING_M4' },
-      { sourceId: 'ctv', state: 'PENDING_M4' },
-      { sourceId: 'ictrp', state: 'PENDING_M4' },
-      { sourceId: 'chictr_online', state: 'PENDING_M4' }
+      { sourceId: 'chinadrugtrials', state: 'DENIED' },
+      { sourceId: 'xyb_chinadrugtrials_archive', state: 'NO_RESULTS' },
+      { sourceId: 'chictr_online', state: 'NEEDS_SETUP' },
+      { sourceId: 'chictr_pancreatic_archive', state: 'NEEDS_SETUP' },
+      { sourceId: 'ctv', state: 'SUCCESS' },
+      { sourceId: 'ictrp', state: 'SUCCESS' }
     ]
   };
+
+  var REAL_SAMPLE_TRIALS = [
+    {
+      trialKey: 'ictrp:ChiCTR2300072030',
+      fictional: false,
+      title: 'Diagnostic value of linear array endoscopic ultrasound guided transrectal biopsy of peritoneal nodules in unknown primary peritoneal metastatic carcinoma',
+      studyType: 'Unknown',
+      status: '登记状态，未核实',
+      country: 'ictrp',
+      sourceUrl: 'https://trialsearch.who.int/Trial2.aspx?TrialID=ChiCTR2300072030'
+    },
+    {
+      trialKey: 'ictrp:ChiCTR2600130276',
+      fictional: false,
+      title: 'Occult Primary Sarcomatoid Carcinoma Presenting as Multiple Cutaneous Nodules: A Case Report of Fulminant Fatal Metastasis',
+      studyType: 'Unknown',
+      status: '登记状态，未核实',
+      country: 'ictrp',
+      sourceUrl: 'https://trialsearch.who.int/Trial2.aspx?TrialID=ChiCTR2600130276'
+    },
+    {
+      trialKey: 'ictrp:CTIS2023-505592-69-00',
+      fictional: false,
+      title: '[18F]F-FAPI PET-CT to Identify Carcinoma of Unknown Primary origin',
+      studyType: 'Unknown',
+      status: '登记状态，未核实',
+      country: 'ictrp',
+      sourceUrl: 'https://trialsearch.who.int/Trial2.aspx?TrialID=CTIS2023-505592-69-00'
+    },
+    {
+      trialKey: 'ictrp:CTIS2025-523055-55-00',
+      fictional: false,
+      title: 'A phase II, open-label, randomized, multi-center study comparing the efficacy and safety of Sacituzumab govitecan versus investigator\'s choice in patients with cancer of unknown primary (CUP) who are relapsed after or refractory to platinum-based chemotherapy (SACICUP) - SACICUP',
+      studyType: 'Unknown',
+      status: '登记状态，未核实',
+      country: 'ictrp',
+      sourceUrl: 'https://trialsearch.who.int/Trial2.aspx?TrialID=CTIS2025-523055-55-00'
+    }
+  ];
 
   function clone(obj) {
     return JSON.parse(JSON.stringify(obj));
@@ -212,7 +253,7 @@
     METRIC_DEFS: METRIC_DEFS,
     PROFILES: PROFILES,
     FICTIONAL_TRIALS: FICTIONAL_TRIALS,
-    REAL_SAMPLE_TRIALS: [],
+    REAL_SAMPLE_TRIALS: REAL_SAMPLE_TRIALS,
     SNAPSHOT_META: SNAPSHOT_META,
     clone: clone
   };

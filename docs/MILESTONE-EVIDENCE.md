@@ -39,3 +39,9 @@
 ## M3 数据模型与契约冻结
 - **交付物**：`schema/0001_initial.sql`（17 张表，sha256 `bf97ef7e42bf1083f58cb363fee0e470c5f3f1898437b0aab96e8f20cb3ebf84`）、`docs/SCHEMA.md`、`docs/signoffs/G3-自动签认.md`
 - **验证命令与输出**：`node:sqlite` 内存全表创建 17 张表成功；`node scripts/check-schema-words.mjs .` 返回 `pass: true`
+
+## M4 临床试验快照
+- **交付物**：`scripts/fetch-occult-primary-trials-2026.mjs`、`research/occult-primary/{manifest.json,trials-2026.jsonl,occult-primary_trials_2026.sqlite,README.md}`
+- **验证命令与输出**：
+  - `HOME=/Users/qinxiaoqiang node scripts/fetch-occult-primary-trials-2026.mjs`：总计 110 条，标题相关 19 条；通道终态 `ctv:SUCCESS`、`ictrp:SUCCESS`、`chinadrugtrials:DENIED`、`chictr_online:NEEDS_SETUP`
+  - `node scripts/check-trial-snapshot.mjs .`：`CHECK ... records=110/110 sourceStatuses=30` → `PASS snapshot consistency: 1 snapshot(s)`

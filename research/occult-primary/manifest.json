@@ -1,0 +1,72 @@
+{
+  "topic": "occult primary (CUP)",
+  "year": "2026",
+  "snapshotDate": "2026-11-25",
+  "tool": "unified-trial-mcp @ /Users/qinxiaoqiang/Downloads/unified_search_trials/dist/src/cli/main.js",
+  "queries": [
+    {
+      "keyword": "原发不明肿瘤",
+      "note": "中文标准名"
+    },
+    {
+      "keyword": "原发不明癌",
+      "note": "中文常见名"
+    },
+    {
+      "keyword": "Cancer of Unknown Primary",
+      "note": "英文标准名"
+    },
+    {
+      "keyword": "Occult Primary",
+      "note": "NCCN 标准名"
+    },
+    {
+      "keyword": "Carcinoma of Unknown Primary",
+      "note": "学术常用名"
+    }
+  ],
+  "perSourceLimit": 25,
+  "recordCount": 110,
+  "relevantCount": 19,
+  "dbCount": 110,
+  "sourceStatusRows": 30,
+  "channels": [
+    {
+      "sourceId": "chinadrugtrials",
+      "state": "DENIED"
+    },
+    {
+      "sourceId": "xyb_chinadrugtrials_archive",
+      "state": "NO_RESULTS"
+    },
+    {
+      "sourceId": "chictr_online",
+      "state": "NEEDS_SETUP"
+    },
+    {
+      "sourceId": "chictr_pancreatic_archive",
+      "state": "NEEDS_SETUP"
+    },
+    {
+      "sourceId": "ctv",
+      "state": "SUCCESS"
+    },
+    {
+      "sourceId": "ictrp",
+      "state": "SUCCESS"
+    }
+  ],
+  "honesty": {
+    "offlineCorpora": "仅记录真实 MCP 在线通道终态，FAILED/TIMEOUT 不计入已查过",
+    "statusWording": "登记 ≠ 有效 ≠ 安全 ≠ 可入组；状态一律\"登记状态，未核实\"",
+    "mergeRule": "仅同一登记号（NCT/ChiCTR/CDE 等）合并，其余并排保留来源"
+  },
+  "files": {
+    "trials-2026.jsonl": {
+      "sha256": "d27d0f9279733f6a6b63697a1ce422665b569ba56873cb84cd4ecac63e45ae3d"
+    },
+    "occult-primary_trials_2026.sqlite": {
+      "sha256": "f57f1ba167eb47fca6a7a87ff05ca178ae12fc810766d0f77a012295d98f6d99"
+    }
+  }
+}
