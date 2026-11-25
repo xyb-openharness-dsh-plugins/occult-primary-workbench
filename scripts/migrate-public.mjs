@@ -8,9 +8,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const SRC = join(ROOT, 'prototypes/v0.2');
-const OUT = join(ROOT, 'public');
+export const OUT = join(ROOT, 'public');
 const CHECK = process.argv.includes('--check');
-const FILES = [
+export const FILES = [
   'index.html',
   'app.js',
   'style.css',
@@ -35,13 +35,13 @@ const BOOT_BLOCK = `
   var apiBase = "__API_BASE__";
   if (location.protocol === 'file:') return;
   var resolvedBase = (apiBase && apiBase !== "__" + "API_BASE__") ? apiBase : (location.pathname.indexOf('/occult-primary') === 0 ? '/api/occult-primary' : '');
-  window.__OCCULT_PRIMARY_API_BASE__ = resolvedBase;
+  window.OCCULT_PRIMARY_API_BASE = resolvedBase;
   fetch(resolvedBase + '/bootstrap').then(function (r) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   }).then(function (b) {
     if (!b || !b.profiles) return;
-    var app = window.__OCCULT_PRIMARY_APP__;
+    var app = window.OCCULT_PRIMARY_APP;
     if (b.snapshotMeta) window.DEMO_DATA.SNAPSHOT_META = b.snapshotMeta;
     if (Array.isArray(b.realSample)) window.DEMO_DATA.REAL_SAMPLE_TRIALS = b.realSample;
     if (app && app.state) {
@@ -76,13 +76,17 @@ function transformApp(js) {
   return out;
 }
 
+export function expected(f) {
+  const raw = readFileSync(join(SRC, f), 'utf8');
+  if (f === 'index.html') return transformHtml(raw);
+  if (f === 'app.js') return transformApp(raw);
+  return raw;
+}
+
 function main() {
   mkdirSync(OUT, { recursive: true });
   for (const f of FILES) {
-    const raw = readFileSync(join(SRC, f), 'utf8');
-    let out = raw;
-    if (f === 'index.html') out = transformHtml(raw);
-    else if (f === 'app.js') out = transformApp(raw);
+    const out = expected(f);
     const dest = join(OUT, f);
     if (CHECK) {
       const cur = readFileSync(dest, 'utf8');
@@ -94,4 +98,4 @@ function main() {
   console.log(CHECK ? 'PASS migrate-public --check' : `BUILT public/ (${FILES.length} files, SHOW_STYLE_PICKER=false)`);
 }
 
-main();
+if (process.argv[1] === fileURLToPath(import.meta.url)) main();

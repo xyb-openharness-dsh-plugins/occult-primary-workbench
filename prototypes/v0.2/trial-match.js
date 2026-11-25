@@ -30,8 +30,8 @@
     var evidence = [];
 
     // 1. 疾病/瘤种关联对照（读 title）
-    var diagnosis = normText(facts.diagnosis);
-    if (!diagnosis) {
+    var conditionNote = normText(facts.conditionNote);
+    if (!conditionNote) {
       evidence.push({
         label: '疾病范围对照',
         status: 'unknown',
@@ -39,11 +39,11 @@
         requirement: title || '研究标题未标明',
         source: '档案基础字段 · 待确认'
       });
-    } else if (STRICT_CUP_RE.test(title) || (CUP_TITLE_RE.test(title) && /原发不明|CUP|Occult/i.test(diagnosis))) {
+    } else if (STRICT_CUP_RE.test(title) || (CUP_TITLE_RE.test(title) && /原发不明|CUP|Occult/i.test(conditionNote))) {
       evidence.push({
         label: '疾病范围对照',
         status: 'match',
-        patientValue: diagnosis,
+        patientValue: conditionNote,
         requirement: '标题命中原发不明肿瘤 / 跨瘤种研究范围',
         source: '已确认病理/诊断记录'
       });
@@ -51,7 +51,7 @@
       evidence.push({
         label: '疾病范围对照',
         status: 'mismatch',
-        patientValue: diagnosis,
+        patientValue: conditionNote,
         requirement: title ? ('标题「' + title.slice(0, 48) + '」未见 CUP 关键词') : '研究标题缺失',
         source: '已确认病理/诊断记录'
       });
@@ -161,10 +161,11 @@
 
     var pct = comparable < 2 ? null : Math.round((matched / comparable) * 100);
     var tier = 'insufficient';
+    var tierLabel = '待补充';
     if (pct !== null) {
-      if (pct >= 75) tier = 'high';
-      else if (pct >= 50) tier = 'medium';
-      else tier = 'low';
+      if (pct >= 75) { tier = 'high'; tierLabel = '字段都对得上'; }
+      else if (pct >= 50) { tier = 'medium'; tierLabel = '部分对得上'; }
+      else { tier = 'low'; tierLabel = '仅少量对得上'; }
     }
 
     return {
@@ -173,6 +174,7 @@
       comparable: comparable,
       unknownCount: unknownCount,
       tier: tier,
+      tierLabel: tierLabel,
       denomText: matched + ' / ' + comparable + ' 项对得上 · ' + unknownCount + ' 项待确认',
       evidence: evidence,
       disclaimer: '不是入组资格：仅按已登记字段粗筛，未核对完整入排标准，需问你的医生并核对官方登记原文。'

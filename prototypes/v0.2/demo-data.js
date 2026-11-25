@@ -43,7 +43,7 @@
       meta: {
         stageLabel: '溯源检查第 18 天（合成示例）',
         subtypeNote: '待确认（锁骨上淋巴结穿刺见低分化腺癌，IHC 与 90 基因检测等待中）',
-        diagnosis: '原发不明转移性腺癌（待进一步溯源）',
+        conditionNote: '原发不明转移性腺癌（待进一步溯源）',
         pathologyConfirmed: '已确认锁骨上淋巴结穿刺低分化腺癌（CK7+/TTF-1-）',
         genomicStatus: '90基因检测与NGS已送检（待出报告）',
         preferInterventional: true
@@ -93,7 +93,7 @@
       meta: {
         stageLabel: '确诊随访第 168 天（合成示例）',
         subtypeNote: '已确认分子检测（MSI-H 阴性，TMB 6.2 mut/Mb；90 基因提示倾向消化道来源，MDT 讨论中）',
-        diagnosis: '原发不明腺癌（腹膜后及肝多发转移，CUP）',
+        conditionNote: '原发不明腺癌（腹膜后及肝多发转移，CUP）',
         pathologyConfirmed: '已确认腹膜后淋巴结腺癌（CK7-/CK20+/CDX2+）',
         genomicStatus: '已完成 90基因与NGS检测（BRAF野生型，HER2阴性）',
         preferInterventional: true

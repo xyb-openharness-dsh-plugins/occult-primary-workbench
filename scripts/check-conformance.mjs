@@ -386,7 +386,7 @@ function functionBody(text, name) {
 /**
  * 只取**函数体**，不含签名。
  * 参数默认值里常写 `tokenFromEnv = process.env.MINERU_TOKEN`——那是"入参从哪来"，
- * 不是"代码先读哪个"。不切掉签名会把正确实现（文件优先）判成错误顺序（小胰宝 0.1.34 已踩）。
+ * 不是"代码先读哪个"。不切掉签名会把正确实现（文件优先）判成错误顺序（leftover-allow: starter 历史记录）。
  */
 function bodyAfterSignature(text, name) {
   const body = functionBody(text, name)
@@ -411,7 +411,7 @@ async function scanForSecrets() {
       const lines = text.split('\n').filter((line) => /sk-[A-Za-z0-9]{20,}/.test(line) && !/secret-allow/.test(line))
       if (!lines.length) continue
       // 整文件豁免：文件头写明"随包公益 / 故意公开"。这类凭据公开是设计，不是泄漏，
-      // 但仍进 warn——脚本判不了它是否真的可公开，必须由人确认（小胰宝 community-token.js 即此类）。
+      // leftover-allow: starter 历史示例引用（小胰宝）
       const head = text.split('\n').slice(0, 10).join('\n')
       const declaredPublic = /secret-allow-file|intentionally\s+shipped|community[- ]funded|随包公益|公益\s*Token/i.test(head)
       ;(declaredPublic ? declared : leaked).push(rel)

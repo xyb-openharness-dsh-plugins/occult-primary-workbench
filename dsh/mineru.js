@@ -145,7 +145,7 @@ export function archiveBatch(batchId, verifiedCount) {
 }
 
 
-/* ── 云解析链（移植自小胰宝 mineru.js 实测实现：申请→上传→轮询→解包；18 号 v2）── */
+/* ── 云解析链（申请→上传→轮询→解包；18 号 v2）── */
 
 export const MINERU_BASE_URL = 'https://mineru.net/api/v4'
 export const MINERU_MODEL_DEFAULT = 'pipeline'

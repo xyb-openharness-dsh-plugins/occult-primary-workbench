@@ -11,7 +11,7 @@ test('write-api: coexistence (2 demo + 1 user = 3), 8-kind write+readback, 2 pri
   const dir = mkdtempSync(join(tmpdir(), 'op-write-'));
   const wb = new Workbench({ root: dir, tokenFile: join(dir, 'tok') });
   try {
-    const created = wb.createProfile({ name: '王测试', tag: '自建随访', facts: { diagnosis: '原发不明癌（待查）' } });
+    const created = wb.createProfile({ name: '王测试', tag: '自建随访', facts: { conditionNote: '原发不明癌（待查）' } });
     assert.equal(created.ok, true);
     assert.equal(created.is_demo, 0);
 

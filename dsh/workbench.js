@@ -50,7 +50,7 @@ export class Workbench {
     const today = new Date().toISOString().slice(0, 10);
     const meta = {
       stageLabel: '自建档案 · 新建',
-      subtypeNote: String(facts.diagnosis || '待补充溯源信息'),
+      subtypeNote: String(facts.conditionNote || '待补充溯源信息'),
       preferInterventional: true
     };
     this.db.prepare(`INSERT INTO subjects (profile_key, name, tag, meta_json, action_plan_json, is_demo, created_on) VALUES (?, ?, ?, ?, ?, 0, ?)`)

@@ -6,16 +6,11 @@
   var D = global.DEMO_DATA;
   var MAX_CHART_METRICS = 3;
 
-  var NAV_PAGES = [
-    { id: 'dashboard', label: '看板' },
-    { id: 'workup', label: '溯源与检查' },
-    { id: 'metrics', label: '指标趋势' },
-    { id: 'timeline', label: '一图秀' },
-    { id: 'care', label: '治疗与随访' },
-    { id: 'clinical', label: '临床研究' },
-    { id: 'mind', label: '心理与照护' },
-    { id: 'reports', label: '报告与设置' }
-  ];
+  var ROUTES = ['dashboard', 'workup', 'metrics', 'timeline', 'care', 'clinical', 'mind', 'reports'];
+  var ROUTE_LABELS = {
+    dashboard: '看板', workup: '溯源与检查', metrics: '指标趋势', timeline: '一图秀',
+    care: '治疗与随访', clinical: '临床研究', mind: '心理与照护', reports: '报告与设置'
+  };
 
   var state = {
     page: 'dashboard',
@@ -44,7 +39,7 @@
   };
 
   function apiBase() {
-    var b = global.__OCCULT_PRIMARY_API_BASE__;
+    var b = global.OCCULT_PRIMARY_API_BASE;
     if (b === undefined || b === null) return null;
     return String(b).trim().replace(/\/$/, '');
   }
@@ -215,7 +210,7 @@
     return '';
   }
 
-  /* Fritsch–Carlson monotone cubic Hermite interpolation (aligned with 小粉宝) */
+  /* Fritsch–Carlson monotone cubic Hermite interpolation */
   function smoothPath(coords) {
     if (!coords || coords.length === 0) return '';
     if (coords.length === 1) return '';
@@ -263,9 +258,9 @@
   function renderNav() {
     var nav = document.getElementById('main-nav');
     if (!nav) return;
-    nav.innerHTML = NAV_PAGES.map(function (pg) {
-      var cls = state.page === pg.id ? 'nav-btn active' : 'nav-btn';
-      return '<button type="button" class="' + cls + '" data-nav="' + pg.id + '">' + esc(pg.label) + '</button>';
+    nav.innerHTML = ROUTES.map(function (id) {
+      var cls = state.page === id ? 'nav-btn active' : 'nav-btn';
+      return '<button type="button" class="' + cls + '" data-nav="' + id + '">' + esc(ROUTE_LABELS[id] || id) + '</button>';
     }).join('');
   }
 
@@ -577,12 +572,12 @@
     if (state.clinicalSub === 'match') {
       var profileCard = '<div class="card accent" style="margin-bottom:12px">' +
         '<h3>① 已确认建档字段（仅用已确认事实，待确认按 0 计）</h3>' +
-        '<p class="muted">诊断记录：' + esc(p.meta.diagnosis || '待确认') + ' ｜ 病理：' + esc(p.meta.pathologyConfirmed || '待确认') + ' ｜ 分子检测：' + esc(p.meta.genomicStatus || '待确认') + '</p>' +
+        '<p class="muted">诊断记录：' + esc(p.meta.conditionNote || '待确认') + ' ｜ 病理：' + esc(p.meta.pathologyConfirmed || '待确认') + ' ｜ 分子检测：' + esc(p.meta.genomicStatus || '待确认') + '</p>' +
         '<label style="font-size:12.5px"><input type="checkbox" id="pref-interventional" ' + (state.preferInterventionalOnly ? 'checked' : '') + ' /> 偏好干预性研究排前（仅影响排序，不改变符合度分数）</label>' +
       '</div>';
 
       var facts = {
-        diagnosis: p.meta.diagnosis,
+        conditionNote: p.meta.conditionNote,
         pathologyConfirmed: p.meta.pathologyConfirmed,
         genomicStatus: p.meta.genomicStatus,
         preferInterventional: p.meta.preferInterventional
@@ -602,6 +597,7 @@
       var cards = scored.map(function (item) {
         var t = item.trial, r = item.res;
         var scoreVal = r.pct === null ? '待补充' : (r.pct + '%');
+        var tierLabel = r.tier === 'high' ? '字段都对得上' : (r.tier === 'medium' ? '部分对得上' : (r.tier === 'low' ? '仅少量对得上' : '待补充'));
         var evHtml = r.evidence.map(function (ev) {
           var icon = ev.status === 'match' ? '✓' : (ev.status === 'mismatch' ? '✕' : '?');
           return '<li><strong>' + icon + ' ' + esc(ev.label) + '</strong>：记录里是「' + esc(ev.patientValue) + '」（' + esc(ev.source) + '）· 条件要求：' + esc(ev.requirement) + '</li>';
@@ -609,7 +605,7 @@
         var isSaved = (p.savedTrials || []).some(function (s) { return s.trialKey === t.trialKey; });
         return '<div class="trial-card">' +
           '<div class="trial-head">' +
-            '<div class="score-box"><div class="score">' + esc(scoreVal) + '</div><div class="score-sub">登记字段符合度</div></div>' +
+            '<div class="score-box"><div class="score">' + esc(scoreVal) + '</div><div class="score-sub">登记字段符合度 · ' + esc(tierLabel) + '</div></div>' +
             '<div style="flex:1;min-width:220px">' +
               '<strong>' + esc(t.title) + '</strong>' +
               '<div class="denom">' + esc(r.denomText) + '</div>' +
@@ -774,7 +770,7 @@
         '<form id="form-create-profile">' +
           '<label class="field" style="margin-bottom:8px">称呼/档案名<input name="name" required placeholder="例如：张先生" /></label>' +
           '<label class="field" style="margin-bottom:8px">当前阶段标签<input name="tag" placeholder="例如：待溯源检查 / 随访期" /></label>' +
-          '<label class="field" style="margin-bottom:10px">已确认诊断与病理经过<textarea name="diagnosis" rows="2" placeholder="仅填写已确认报告内容"></textarea></label>' +
+          '<label class="field" style="margin-bottom:10px">已确认诊断与病理经过<textarea name="conditionNote" rows="2" placeholder="仅填写已确认报告内容"></textarea></label>' +
           '<button type="submit" class="btn primary">创建并切换到新档案</button>' +
         '</form>' +
       '</div></div></div>';
@@ -1062,10 +1058,10 @@
     if (form.id === 'form-create-profile') {
       var name = String(fd.get('name') || '').trim();
       var tag = String(fd.get('tag') || '自建档案').trim();
-      var diag = String(fd.get('diagnosis') || '').trim();
+      var diag = String(fd.get('conditionNote') || '').trim();
       if (!name) return;
       if (apiBase() != null) {
-        var res = await apiPost('/profiles', { name: name, tag: tag, facts: { diagnosis: diag } });
+        var res = await apiPost('/profiles', { name: name, tag: tag, facts: { conditionNote: diag } });
         if (!res || !res.ok) { toast('创建档案失败：' + ((res && res.error) || '未知错误')); return; }
         state.profiles[res.profileKey] = {
           profileKey: res.profileKey,
@@ -1073,7 +1069,7 @@
           tag: tag,
           is_demo: 0,
           createdOn: new Date().toISOString().slice(0, 10),
-          meta: { stageLabel: '自建档案 · 新建', subtypeNote: diag || '待补充溯源信息', diagnosis: diag, pathologyConfirmed: '', genomicStatus: '', preferInterventional: true },
+          meta: { stageLabel: '自建档案 · 新建', subtypeNote: diag || '待补充溯源信息', conditionNote: diag, pathologyConfirmed: '', genomicStatus: '', preferInterventional: true },
           actionPlan: ['配置本机资料目录并录入首次检查/检验记录'],
           workups: [], labs: [], treatments: [], questions: [], hospitals: [], reports: [], mind: [], savedTrials: []
         };
@@ -1084,7 +1080,7 @@
         var key = 'user-' + Date.now();
         state.profiles[key] = {
           profileKey: key, name: name, tag: tag, is_demo: 0, createdOn: new Date().toISOString().slice(0, 10),
-          meta: { stageLabel: '自建档案（演示态）', subtypeNote: diag || '待补充溯源信息', diagnosis: diag, pathologyConfirmed: '', genomicStatus: '', preferInterventional: true },
+          meta: { stageLabel: '自建档案（演示态）', subtypeNote: diag || '待补充溯源信息', conditionNote: diag, pathologyConfirmed: '', genomicStatus: '', preferInterventional: true },
           actionPlan: ['录入首次检查与检验记录'],
           workups: [], labs: [], treatments: [], questions: [], hospitals: [], reports: [], mind: [], savedTrials: []
         };
@@ -1232,6 +1228,6 @@
     }
   });
 
-  global.__OCCULT_PRIMARY_APP__ = { state: state, render: render };
+  global.OCCULT_PRIMARY_APP = { state: state, render: render };
   render();
 })(typeof window !== 'undefined' ? window : globalThis);

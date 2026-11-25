@@ -67,7 +67,7 @@ export function createPanel(React, host) {
   const { createElement: h, useState, useEffect, useRef } = React;
   const service = host?.desktopWorkbenches?.service || host?.desktopWorkbenches;
 
-  return function OccultPrimaryPanel(props) {
+  return function Panel(props) {
     const { conversation } = props || {};
     const [phase, setPhase] = useState('loading');
     const [detail, setDetail] = useState('');
@@ -299,7 +299,7 @@ export function createPanel(React, host) {
           background: '#fffdf9'
         };
 
-    return h('div', {
+    return h('main', {
       ref: shellRef,
       style: { display: 'flex', flexDirection: 'column', height: '100%', width: '100%', background: '#faf7f2' }
     }, [
@@ -307,7 +307,7 @@ export function createPanel(React, host) {
         key: 'hdr',
         style: {
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          padding: '6px 12px', borderBottom: '1px solid #e5dccf', background: '#fffdf9', gap: 8
+          padding: '6px 12px', paddingLeft: 'calc(12px + var(--dsh-frame-leading-clearance, 64px))', borderBottom: '1px solid #e5dccf', background: '#fffdf9', gap: 8
         }
       }, [
         h('div', { key: 'l', style: { display: 'flex', alignItems: 'center', gap: 8 } }, [
@@ -373,14 +373,24 @@ export function createPanel(React, host) {
 }
 
 export function apply(ctx) {
-  const layout = __LAYOUT__;
+  const layout = __PANEL_LAYOUT__;
   if (ctx?.desktopWorkbenches?.register) {
-    ctx.desktopWorkbenches.register({
+    const Panel = (React) => createPanel(React, ctx);
+    ctx.effect(() => ctx.desktopWorkbenches.register({
       id: CLIENT_NAME,
       title: META.title,
+      panelTitle: META.panelTitle,
+      icon: META.icon,
       description: META.description,
       repository: META.repository,
-      ...layout
-    }, (React) => createPanel(React, ctx));
+      audience: META.audience,
+      requirements: META.requirements,
+      initialization: 'empty',
+      embedded: true,
+      version: __VERSION__,
+      author: META.author,
+      layout: { businessSide: layout.businessSide, businessWidth: layout.businessWidth },
+      customFrame: layout.customFrame
+    }, Panel));
   }
 }

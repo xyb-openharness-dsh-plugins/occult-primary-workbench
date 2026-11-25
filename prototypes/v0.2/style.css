@@ -252,7 +252,7 @@ body {
 .btn.sm { padding: 4px 9px; font-size: 12.5px; }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-/* 3D Metric Cards (aligned with breast-cancer-workbench) */
+/* 3D Metric Cards */
 .metric-group { margin-bottom: 18px; }
 .metric-group-head {
   display: flex;

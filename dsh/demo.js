@@ -32,7 +32,7 @@ export function seedDemoIfEmpty(db) {
       .run(p.profileKey, p.name, p.tag || '', JSON.stringify(p.meta || {}), JSON.stringify(p.actionPlan || []), p.is_demo ? 1 : 0, p.createdOn || '');
 
     const meta = p.meta || {};
-    for (const fk of ['diagnosis', 'pathologyConfirmed', 'genomicStatus']) {
+    for (const fk of ['conditionNote', 'pathologyConfirmed', 'genomicStatus']) {
       if (meta[fk]) {
         db.prepare(`INSERT OR IGNORE INTO profile_facts (profile_key, fact_key, fact_value, confirmed, source) VALUES (?, ?, ?, 1, 'demo')`)
           .run(p.profileKey, fk, String(meta[fk]));

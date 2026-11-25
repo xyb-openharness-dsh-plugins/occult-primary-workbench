@@ -66,7 +66,7 @@ export function audit(texts) {
   }
   if (!hasMatch.some(({ s }) => UNVERIFIED(s))) problems.push('T3 匹配结果未写"未核实"（或"以官方登记页为准"）')
   if (!hasMatch.some(({ s }) => /snapshot|快照/i.test(s))) problems.push('T3 匹配结果未含快照日期语境')
-  /* T2b 只对"真的显示了百分数"的实现生效：不显示分数的三态清单（小胰宝那版「匹配分析」）
+  /* T2b 只对"真的显示了百分数"的实现生效：不显示分数的三态清单（历史「匹配分析」版，leftover-allow）
      不需要档位词，也不该被要求写"不是入组资格"——它没有分数可误解。 */
   const scored = hasMatch.filter(({ s }) => /符合度|\bpct\b|百分之/.test(s))
   if (scored.length) {

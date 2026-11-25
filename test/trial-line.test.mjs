@@ -19,7 +19,7 @@ function loadTrialMatch() {
 test('trial-match pure function: 3 cases (relevant, irrelevant, <2 comparable)', () => {
   const TM = loadTrialMatch();
   const factsFull = {
-    diagnosis: '原发不明腺癌（CUP）',
+    conditionNote: '原发不明腺癌（CUP）',
     pathologyConfirmed: '已确认腺癌',
     genomicStatus: '已完成 90基因检测',
     preferInterventional: true
@@ -39,7 +39,7 @@ test('trial-match pure function: 3 cases (relevant, irrelevant, <2 comparable)',
   assert.ok(irrel.pct !== null && irrel.pct <= 50);
   assert.equal(irrel.evidence[0].status, 'mismatch');
 
-  const sparse = TM.matchTrial({ diagnosis: '原发不明肿瘤' }, { title: 'CUP Study', studyType: '' });
+  const sparse = TM.matchTrial({ conditionNote: '原发不明肿瘤' }, { title: 'CUP Study', studyType: '' });
   assert.equal(sparse.pct, null);
   assert.equal(sparse.tier, 'insufficient');
 });
